@@ -27,7 +27,7 @@ export type CollectItemInput = {
 export type ProgressionServiceDeps = {
   repo: ProgressionRepository;
   now?: () => Date;
-  worldEvents?: WorldEventBus;
+  worldEvents?: WorldEventBus | undefined;
 };
 
 export const createProgressionService = ({
@@ -78,16 +78,18 @@ export const createProgressionService = ({
       return err({ type: "ITEM_ALREADY_COLLECTED", itemSpawnId: spawn.id });
     }
 
-    worldEvents?.publish({
-      type: "SCORE_UPDATED",
-      eventId: sessionCtx.eventId,
-      eventParticipantId: sessionCtx.participantId,
-      displayName: sessionCtx.participantDisplayName,
-      delta: spawn.itemDefinition.points,
-      scoreTotal: txResult.scoreTotal,
-      sourceType: "ITEM_COLLECTION",
-      sourceLabel: spawn.itemDefinition.name,
-    });
+    if (spawn.itemDefinition.points > 0) {
+      worldEvents?.publish({
+        type: "SCORE_UPDATED",
+        eventId: sessionCtx.eventId,
+        eventParticipantId: sessionCtx.participantId,
+        displayName: sessionCtx.participantDisplayName,
+        delta: spawn.itemDefinition.points,
+        scoreTotal: txResult.scoreTotal,
+        sourceType: "ITEM_COLLECTION",
+        sourceLabel: spawn.itemDefinition.name,
+      });
+    }
 
     return ok({
       itemSpawnId: spawn.id,

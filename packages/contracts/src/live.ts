@@ -120,4 +120,5 @@ export type AdminLiveActivityFrame =
   | AdminLiveFrameSessionStarted
   | AdminLiveFrameSessionEnded
   | AdminLiveFrameArtifactClaimed
+  | AdminLiveFrameScoreUpdated
   | AdminLiveFrameEventStatusChanged;

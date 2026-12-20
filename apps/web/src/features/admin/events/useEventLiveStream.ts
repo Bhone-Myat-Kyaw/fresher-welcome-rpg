@@ -7,6 +7,7 @@ import type {
   LiveFrameArtifactClaimed,
   LiveFrameConnected,
   LiveFrameEventStatusChanged,
+  LiveFrameScoreUpdated,
   LiveFrameSessionEnded,
   LiveFrameSessionStarted,
 } from "./live-types";
@@ -111,6 +112,12 @@ export function useEventLiveStream(
       pushActivity({ receivedAt: new Date().toISOString(), frame });
     }
 
+    function handleScoreUpdated(e: MessageEvent) {
+      const frame = parseFrame<LiveFrameScoreUpdated>(e);
+      if (!frame) return;
+      pushActivity({ receivedAt: new Date().toISOString(), frame });
+    }
+
     function handleEventStatusChanged(e: MessageEvent) {
       const frame = parseFrame<LiveFrameEventStatusChanged>(e);
       if (!frame) return;
@@ -132,6 +139,7 @@ export function useEventLiveStream(
     es.addEventListener("SESSION_STARTED", handleSessionStarted);
     es.addEventListener("SESSION_ENDED", handleSessionEnded);
     es.addEventListener("ARTIFACT_CLAIMED", handleArtifactClaimed);
+    es.addEventListener("SCORE_UPDATED", handleScoreUpdated);
     es.addEventListener("EVENT_STATUS_CHANGED", handleEventStatusChanged);
     es.addEventListener("ERROR", handleServerError);
 

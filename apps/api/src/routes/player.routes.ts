@@ -28,7 +28,7 @@ export const createPlayerRoutes = ({
   const router = Router();
 
   const sessionModule = createSessionModule({ db, worldEvents });
-  const progressionModule = createProgressionModule({ db });
+  const progressionModule = createProgressionModule({ db, worldEvents });
   const artifactModule = createArtifactModule({ db, worldEvents });
   const bossModule = createBossModule({ db, worldEvents });
   const spawnsModule = createSpawnsModule({ db });

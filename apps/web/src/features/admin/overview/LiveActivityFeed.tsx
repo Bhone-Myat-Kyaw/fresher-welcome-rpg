@@ -6,7 +6,7 @@ export function LiveActivityFeed({ items }: { items: ActivityItem[] }) {
     return (
       <EmptyState
         title="Waiting for activity"
-        description="Players joining, leaving, or claiming artifacts will appear here in real time."
+        description="Players joining, leaving, claiming artifacts, or scoring points will appear here in real time."
       />
     );
   }
@@ -57,6 +57,23 @@ function ActivityRow({ item }: { item: ActivityItem }) {
         </>
       );
       break;
+    case "SCORE_UPDATED": {
+      const action =
+        frame.sourceType === "ITEM_COLLECTION"
+          ? "collecting"
+          : frame.sourceType === "BOSS_REWARD"
+            ? "defeating"
+            : "claiming";
+      content = (
+        <>
+          <strong>{frame.displayName}</strong> +{frame.delta} for {action}{" "}
+          <em>{frame.sourceLabel}</em>
+          {" · "}
+          total {frame.scoreTotal}
+        </>
+      );
+      break;
+    }
     case "EVENT_STATUS_CHANGED":
       content = (
         <>

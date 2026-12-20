@@ -302,16 +302,18 @@ export const createBossService = ({
       currentTime,
     );
 
-    worldEvents?.publish({
-      type: "SCORE_UPDATED",
-      eventId: sessionCtx.eventId,
-      eventParticipantId: sessionCtx.participantId,
-      displayName: sessionCtx.participantDisplayName,
-      delta: result.pointsAwarded,
-      scoreTotal: result.scoreTotal,
-      sourceType: "BOSS_REWARD",
-      sourceLabel: encounter.boss.name,
-    });
+    if (result.pointsAwarded > 0) {
+      worldEvents?.publish({
+        type: "SCORE_UPDATED",
+        eventId: sessionCtx.eventId,
+        eventParticipantId: sessionCtx.participantId,
+        displayName: sessionCtx.participantDisplayName,
+        delta: result.pointsAwarded,
+        scoreTotal: result.scoreTotal,
+        sourceType: "BOSS_REWARD",
+        sourceLabel: encounter.boss.name,
+      });
+    }
 
     return ok({
       encounterId: encounter.id,
