@@ -1,0 +1,326 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EventStatus {
+  DRAFT
+  ACTIVE
+  ENDED
+  ARCHIVED
+}
+
+enum PrizeAwardStatus {
+  PENDING
+  VERIFIED
+  CLAIMED
+  FORFEITED
+}
+
+enum ItemType {
+  NORMAL
+  ARTIFACT
+}
+
+enum ScoreSourceType {
+  ITEM_COLLECTION
+  ARTIFACT_CLAIM
+  BOSS_REWARD
+}
+
+enum BossEncounterStatus {
+  IN_PROGRESS
+  WON
+  QUIT
+}
+
+enum BossAttemptResult {
+  WIN
+  LOSS
+  QUIT
+}
+
+model Event {
+  id        String      @id @default(uuid()) @db.Uuid
+  name      String      @db.VarChar(120)
+  startsAt  DateTime    @map("starts_at")
+  endsAt    DateTime    @map("ends_at")
+  status    EventStatus @default(DRAFT)
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  participants         EventParticipant[]
+  prizes               EventPrize[]
+  leaderboardSnapshots EventLeaderboardSnapshot[]
+  prizeAwards          EventPrizeAward[]
+  artifactClaims       ArtifactClaim[]
+
+  bosses               Boss[]
+
+  @@index([status])
+  @@map("events")
+}
+
+model EventParticipant {
+  id              String   @id @default(uuid()) @db.Uuid
+  eventId         String   @map("event_id") @db.Uuid
+  displayName     String   @map("display_name") @db.VarChar(50)
+  admissionId     String?  @map("admission_id") @db.VarChar(50)
+  characterPreset String   @map("character_preset") @db.VarChar(50)
+  scoreTotal      Int      @default(0) @map("score_total")
+  joinedAt        DateTime @default(now()) @map("joined_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  event               Event                       @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  credentials         ParticipantCredential[]
+  sessions            GameSession[]
+  itemCollections     ParticipantItemCollection[]
+  artifactClaims      ArtifactClaim[]
+  inventory           ParticipantInventory[]
+  scoreTransactions   ScoreTransaction[]
+  bossEncounters      BossEncounter[]
+  bossRewards         ParticipantBossReward[]
+  leaderboardSnapshot EventLeaderboardSnapshot?
+
+  
+  @@unique([eventId, displayName])
+  @@index([eventId, scoreTotal(sort: Desc)])
+  @@map("event_participants")
+}
+
+model ParticipantCredential {
+  id                 String    @id @default(uuid()) @db.Uuid
+  eventParticipantId String    @map("event_participant_id") @db.Uuid
+  recoveryTokenHash  String    @map("recovery_token_hash") @db.Text
+  createdAt          DateTime  @default(now()) @map("created_at")
+  revokedAt          DateTime? @map("revoked_at")
+
+  participant EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+
+  
+  @@index([eventParticipantId])
+  @@map("participant_credentials")
+}
+
+model GameSession {
+  id                 String   @id @default(uuid()) @db.Uuid
+  eventParticipantId String   @map("event_participant_id") @db.Uuid
+  lastSeenAt         DateTime @default(now()) @map("last_seen_at")
+  expiresAt          DateTime @map("expires_at")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  participant EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([eventParticipantId])
+  @@map("game_sessions")
+}
+
+model EventPrize {
+  id        String @id @default(uuid()) @db.Uuid
+  eventId   String @map("event_id") @db.Uuid
+  rank      Int
+  prizeName String @map("prize_name") @db.VarChar(120)
+
+  event  Event             @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  awards EventPrizeAward[]
+
+  @@unique([eventId, rank])
+  @@map("event_prizes")
+}
+
+model EventLeaderboardSnapshot {
+  id                 String   @id @default(uuid()) @db.Uuid
+  eventId            String   @map("event_id") @db.Uuid
+  eventParticipantId String?  @unique @map("event_participant_id") @db.Uuid
+  displayName        String   @map("display_name") @db.VarChar(50)
+  finalScore         Int      @map("final_score")
+  finalRank          Int      @map("final_rank")
+  capturedAt         DateTime @default(now()) @map("captured_at")
+
+  event       Event             @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  participant EventParticipant? @relation(fields: [eventParticipantId], references: [id], onDelete: SetNull)
+  prizeAward  EventPrizeAward?
+
+  @@index([eventId, finalRank])
+  @@map("event_leaderboard_snapshots")
+}
+
+model EventPrizeAward {
+  id                    String           @id @default(uuid()) @db.Uuid
+  eventId               String           @map("event_id") @db.Uuid
+  leaderboardSnapshotId String           @unique @map("leaderboard_snapshot_id") @db.Uuid
+  eventPrizeId          String           @map("event_prize_id") @db.Uuid
+  winnerRealName        String?          @map("winner_real_name") @db.VarChar(120)
+  prizeName             String           @map("prize_name") @db.VarChar(120)
+  status                PrizeAwardStatus @default(PENDING)
+  verifiedAt            DateTime?        @map("verified_at")
+  claimedAt             DateTime?        @map("claimed_at")
+
+  event               Event                    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  leaderboardSnapshot EventLeaderboardSnapshot @relation(fields: [leaderboardSnapshotId], references: [id], onDelete: Restrict)
+  eventPrize          EventPrize               @relation(fields: [eventPrizeId], references: [id], onDelete: Restrict)
+
+  @@index([eventId, status])
+  @@map("event_prize_awards")
+}
+
+model ItemDefinition {
+  id          String   @id @default(uuid()) @db.Uuid
+  
+  name        String   @db.VarChar(100)
+  itemType    ItemType @map("item_type")
+  iconKey     String   @map("icon_key") 
+  description String   @db.Text
+  points      Int      @default(0)
+
+  spawns             ItemSpawn[]
+  inventoryEntries   ParticipantInventory[]
+  bossEncounterItems BossEncounterItem[]
+
+  @@map("item_definitions")
+}
+
+model ItemSpawn {
+  id               String  @id @default(uuid()) @db.Uuid
+  eventId          String  @map("event_id") @db.Uuid
+  itemDefinitionId String  @map("item_definition_id") @db.Uuid
+  mapKey           String  @map("map_key") @db.VarChar(100)
+  x                Decimal @db.Decimal(10, 2)
+  y                Decimal @db.Decimal(10, 2)
+  hint             String         @default("Something is hidden nearby...")
+  isActive         Boolean @default(true) @map("is_active")
+
+  itemDefinition ItemDefinition                @relation(fields: [itemDefinitionId], references: [id], onDelete: Cascade)
+  collections    ParticipantItemCollection[]
+  artifactClaims ArtifactClaim[]
+
+  @@index([mapKey, isActive])
+  @@map("item_spawns")
+}
+
+model ParticipantItemCollection {
+  id                 String   @id @default(uuid()) @db.Uuid
+  eventParticipantId String   @map("event_participant_id") @db.Uuid
+  itemSpawnId        String   @map("item_spawn_id") @db.Uuid
+  collectedAt        DateTime @default(now()) @map("collected_at")
+
+  participant EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+  itemSpawn   ItemSpawn        @relation(fields: [itemSpawnId], references: [id], onDelete: Cascade)
+
+  @@unique([eventParticipantId, itemSpawnId])
+  @@map("participant_item_collections")
+}
+
+model ArtifactClaim {
+  id                 String   @id @default(uuid()) @db.Uuid
+  eventId            String   @map("event_id") @db.Uuid
+  eventParticipantId String   @map("event_participant_id") @db.Uuid
+  itemSpawnId        String   @map("item_spawn_id") @db.Uuid
+  claimedAt          DateTime @default(now()) @map("claimed_at")
+
+  event       Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participant EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+  itemSpawn   ItemSpawn        @relation(fields: [itemSpawnId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, itemSpawnId])
+  @@map("artifact_claims")
+}
+
+model ParticipantInventory {
+  id                 String @id @default(uuid()) @db.Uuid
+  eventParticipantId String @map("event_participant_id") @db.Uuid
+  itemDefinitionId   String @map("item_definition_id") @db.Uuid
+  quantity           Int    @default(1)
+
+  participant    EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+  itemDefinition ItemDefinition   @relation(fields: [itemDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([eventParticipantId, itemDefinitionId])
+  @@map("participant_inventory")
+}
+
+model ScoreTransaction {
+  id                 String          @id @default(uuid()) @db.Uuid
+  eventParticipantId String          @map("event_participant_id") @db.Uuid
+  sourceType         ScoreSourceType @map("source_type")
+  sourceId           String          @map("source_id") @db.Uuid
+  idempotencyKey     String          @unique @map("idempotency_key") @db.VarChar(120)
+  points             Int
+  createdAt          DateTime        @default(now()) @map("created_at")
+
+  participant EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+
+  @@index([eventParticipantId])
+  @@map("score_transactions")
+}
+
+model Boss {
+  id                   String @id @default(uuid()) @db.Uuid
+  eventId              String @map("event_id") @db.Uuid
+  name                 String @db.VarChar(100)
+  minimumScore         Int    @default(0) @map("minimum_score")
+  minimumArtifactCount Int    @default(0) @map("minimum_artifact_count")
+  rewardPoints         Int    @default(0) @map("reward_points")
+
+  event      Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  encounters BossEncounter[]
+  rewards    ParticipantBossReward[]
+
+  @@index([eventId])
+  @@map("bosses")
+}
+
+model BossEncounter {
+  id                 String              @id @default(uuid()) @db.Uuid
+  eventParticipantId String              @map("event_participant_id") @db.Uuid
+  bossId             String              @map("boss_id") @db.Uuid
+  status             BossEncounterStatus @default(IN_PROGRESS)
+  startedAt          DateTime            @default(now()) @map("started_at")
+  finishedAt         DateTime?           @map("finished_at")
+  participant   EventParticipant    @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+  boss          Boss                @relation(fields: [bossId], references: [id], onDelete: Cascade)
+  attempts      BossAttempt[]
+  consumedItems BossEncounterItem[]
+  @@index([eventParticipantId, status])
+  @@map("boss_encounters")
+}
+
+model BossAttempt {
+  id              String             @id @default(uuid()) @db.Uuid
+  bossEncounterId String             @map("boss_encounter_id") @db.Uuid
+  attemptNumber   Int                @map("attempt_number")
+  result          BossAttemptResult?
+  startedAt       DateTime           @default(now()) @map("started_at")
+  finishedAt      DateTime?          @map("finished_at")
+  encounter BossEncounter @relation(fields: [bossEncounterId], references: [id], onDelete: Cascade)
+  @@unique([bossEncounterId, attemptNumber])
+  @@map("boss_attempts")
+}
+
+model BossEncounterItem {
+  id               String @id @default(uuid()) @db.Uuid
+  encounterId      String @map("encounter_id") @db.Uuid
+  itemDefinitionId String @map("item_definition_id") @db.Uuid
+  quantity         Int
+  encounter      BossEncounter  @relation(fields: [encounterId], references: [id], onDelete: Cascade)
+  itemDefinition ItemDefinition @relation(fields: [itemDefinitionId], references: [id], onDelete: Cascade)
+  @@unique([encounterId, itemDefinitionId])
+  @@map("boss_encounter_items")
+}
+
+model ParticipantBossReward {
+  id                 String   @id @default(uuid()) @db.Uuid
+  eventParticipantId String   @map("event_participant_id") @db.Uuid
+  bossId             String   @map("boss_id") @db.Uuid
+  pointsAwarded      Int      @map("points_awarded")
+  awardedAt          DateTime @default(now()) @map("awarded_at")
+  participant EventParticipant @relation(fields: [eventParticipantId], references: [id], onDelete: Cascade)
+  boss        Boss             @relation(fields: [bossId], references: [id], onDelete: Cascade)
+  @@unique([eventParticipantId, bossId])
+  @@map("participant_boss_rewards")
+}
+

@@ -1,0 +1,44 @@
+{
+  "name": "@fresher/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fresher Welcome RPG API (Express + Prisma)",
+  "license": "ISC",
+  "type": "commonjs",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "dev": "tsx watch src/server.ts",
+    "build": "prisma generate && tsc && tsc-alias",
+    "start": "node dist/server.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "@fresher/contracts": "*",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@scalar/express-api-reference": "^0.10.47",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "jose": "^6.3.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "tsc-alias": "^1.9.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

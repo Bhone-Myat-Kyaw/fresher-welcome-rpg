@@ -1,0 +1,30 @@
+{
+  "name": "fresher-welcome-rpg",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fresher Welcome RPG monorepo (API + web)",
+  "license": "ISC",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run build -w @fresher/contracts && node scripts/dev.mjs",
+    "dev:api": "npm run build -w @fresher/contracts && npm run dev -w @fresher/api",
+    "dev:web": "npm run build -w @fresher/contracts && npm run dev -w @fresher/web",
+    "build": "npm run build -w @fresher/contracts && npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run build -w @fresher/contracts && npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

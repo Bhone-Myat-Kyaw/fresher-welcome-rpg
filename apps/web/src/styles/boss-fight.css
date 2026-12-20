@@ -1,0 +1,1796 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+.boss-fight {
+  --bf-bg: #05020a;
+  --bf-panel: #120a1e;
+  --bf-panel-light: #1b0d2b;
+  --bf-pink: #ff2e88;
+  --bf-cyan: #35e0ff;
+  --bf-gold: #ffd447;
+  --bf-purple: #b44dff;
+  --bf-green: #5cff9d;
+  --bf-ink: #05020a;
+  --bf-text: #e9e2ff;
+  --bf-muted: #9f8ac0;
+  --bf-border: #3b1b63;
+  --bf-font-pixel: "Press Start 2P", "Courier New", monospace;
+  --bf-font-term: "VT323", "Courier New", monospace;
+
+  position: relative;
+  min-height: 100svh;
+  color: var(--bf-text);
+  background:
+    radial-gradient(circle at 50% -10%, rgba(123, 44, 191, 0.3), transparent 52%),
+    radial-gradient(circle at 12% 100%, rgba(255, 46, 136, 0.12), transparent 42%),
+    radial-gradient(circle at 90% 90%, rgba(53, 224, 255, 0.08), transparent 40%),
+    var(--bf-bg);
+  font-family: var(--bf-font-term);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.boss-fight,
+.boss-fight *,
+.boss-fight *::before,
+.boss-fight *::after {
+  box-sizing: border-box;
+}
+
+.boss-fight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, black 10%, transparent 72%);
+}
+
+.boss-fight button,
+.boss-fight kbd {
+  font: inherit;
+}
+
+.boss-fight .arcade-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 16px;
+}
+
+.boss-fight .marquee {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--bf-font-pixel);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--bf-muted);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.boss-fight .marquee-text {
+  color: var(--bf-gold);
+  text-shadow: 0 0 10px rgba(255, 212, 71, 0.55);
+}
+
+.boss-fight .marquee-sub {
+  color: #6e5a8e;
+}
+
+.boss-fight .marquee-light {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bf-pink);
+  box-shadow: 0 0 12px var(--bf-pink);
+  animation: bf-blink 1.2s steps(2, end) infinite;
+}
+
+.boss-fight .game-frame {
+  position: relative;
+  isolation: isolate;
+  width: min(1100px, 96vw, calc((100svh - 165px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 3px solid var(--bf-border);
+  border-radius: 7px;
+  background: #05020a;
+  box-shadow:
+    0 0 0 2px #0a0412,
+    0 0 0 6px #120a1e,
+    0 0 38px rgba(255, 46, 136, 0.2),
+    0 24px 70px rgba(0, 0, 0, 0.85),
+    inset 0 0 60px rgba(0, 0, 0, 0.85);
+}
+
+.boss-fight .game-frame::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 5;
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 2px;
+}
+
+.boss-fight .game-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.boss-fight .game-stage canvas {
+  display: block;
+}
+
+.boss-fight .crt {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.2) 0,
+    rgba(0, 0, 0, 0.2) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+.boss-fight .crt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 52%,
+    rgba(0, 0, 0, 0.58) 100%
+  );
+}
+
+.boss-fight .crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 0, 80, 0.035),
+    rgba(0, 255, 180, 0.018),
+    rgba(0, 80, 255, 0.035)
+  );
+  animation: bf-flicker 4.5s infinite;
+}
+
+.boss-fight .hud {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  pointer-events: none;
+  font-family: var(--bf-font-pixel);
+}
+
+.boss-fight .hud-block {
+  width: min(34%, 330px);
+}
+
+.boss-fight .hud-player {
+  text-align: left;
+}
+
+.boss-fight .hud-boss {
+  text-align: right;
+}
+
+.boss-fight .hud-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #d9cdf5;
+  text-shadow: 0 2px 0 #000;
+}
+
+.boss-fight .boss-name {
+  color: #ff8fc4;
+}
+
+.boss-fight .phase-tag {
+  color: var(--bf-gold);
+  white-space: nowrap;
+}
+
+.boss-fight .hud-hp {
+  color: #b8a8d8;
+  white-space: nowrap;
+}
+
+.boss-fight .health-bar {
+  position: relative;
+  height: 16px;
+  overflow: hidden;
+  border: 2px solid #4b2a78;
+  background: #120a1e;
+  box-shadow:
+    inset 0 0 10px #000,
+    0 0 12px rgba(123, 44, 191, 0.35);
+}
+
+.boss-fight .health-fill {
+  position: relative;
+  height: 100%;
+  transition: width 0.16s ease-out;
+}
+
+.boss-fight .player-fill {
+  background: linear-gradient(90deg, var(--bf-cyan), var(--bf-green));
+  box-shadow: 0 0 14px rgba(92, 255, 157, 0.65);
+}
+
+.boss-fight .boss-fill {
+  background: linear-gradient(90deg, var(--bf-pink), #ff8a3d);
+  box-shadow: 0 0 14px rgba(255, 46, 136, 0.65);
+}
+
+.boss-fight .health-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 18px,
+    rgba(0, 0, 0, 0.24) 18px 20px
+  );
+}
+
+.boss-fight .phase-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 2px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.boss-fight .phase-mark-one {
+  left: 66.66%;
+}
+
+.boss-fight .phase-mark-two {
+  left: 33.33%;
+}
+
+.boss-fight .power-meter {
+  margin-top: 7px;
+  animation: bf-power-deny 0.32s ease-out;
+}
+
+.boss-fight .power-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: #c8a86a;
+  text-shadow: 0 2px 0 #000;
+}
+
+.boss-fight .power-bar {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid #6b4a1f;
+  background: #1a1206;
+  box-shadow: inset 0 0 8px #000;
+}
+
+.boss-fight .power-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ff8c1a, var(--bf-gold));
+  box-shadow: 0 0 10px rgba(255, 212, 71, 0.7);
+  transition: width 0.16s ease-out;
+}
+
+.boss-fight .power-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 9px,
+    rgba(0, 0, 0, 0.35) 9px 10px
+  );
+}
+
+.boss-fight .power-ready {
+  margin-top: 4px;
+  font-size: 6px;
+  letter-spacing: 1px;
+  color: var(--bf-gold);
+  text-shadow: 0 0 8px rgba(255, 212, 71, 0.85);
+  animation: bf-blink 1s steps(2, end) infinite;
+}
+
+.boss-fight .power-meter.is-ready .power-label,
+.boss-fight .power-meter.is-ready .power-value {
+  color: var(--bf-gold);
+  text-shadow: 0 0 8px rgba(255, 212, 71, 0.8);
+}
+
+.boss-fight .power-meter.is-ready .power-bar {
+  border-color: var(--bf-gold);
+  animation: bf-power-pulse 0.8s ease-in-out infinite;
+}
+
+.boss-fight .hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 118px;
+  color: #d9cdf5;
+  text-shadow: 0 2px 0 #000;
+}
+
+.boss-fight .hud-score {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--bf-gold);
+  white-space: nowrap;
+}
+
+.boss-fight .hud-time {
+  font-size: 17px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.boss-fight .hud-pause {
+  pointer-events: auto;
+  margin-top: 1px;
+  padding: 4px 7px;
+  border: 1px solid #4b2a78;
+  border-radius: 2px;
+  background: rgba(10, 4, 18, 0.75);
+  color: #c9b8e8;
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  cursor: pointer;
+}
+
+.boss-fight .hud-pause:hover {
+  border-color: var(--bf-pink);
+  color: #fff;
+}
+
+.boss-fight .combo-pop {
+  position: absolute;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--bf-font-pixel);
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: var(--bf-gold);
+  text-shadow:
+    0 0 12px rgba(255, 212, 71, 0.85),
+    3px 3px 0 #000;
+  animation: bf-combo-pop 0.32s ease-out;
+  white-space: nowrap;
+}
+
+.boss-fight .overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  text-align: center;
+  font-family: var(--bf-font-pixel);
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(22, 9, 40, 0.78),
+    rgba(3, 1, 8, 0.94)
+  );
+}
+
+.boss-fight .overlay-title {
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(5, 2, 10, 0.45), rgba(5, 2, 10, 0.88)),
+    radial-gradient(circle at 50% 40%, rgba(123, 44, 191, 0.25), transparent 60%);
+}
+
+.boss-fight .overlay-result {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(22, 9, 40, 0.72),
+    rgba(3, 1, 8, 0.95)
+  );
+}
+
+.boss-fight .overlay-pause {
+  background: rgba(3, 1, 8, 0.76);
+  backdrop-filter: blur(2px);
+}
+
+.boss-fight .gate-portal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(52vw, 420px);
+  aspect-ratio: 0.82;
+  transform: translate(-50%, -56%);
+  border: 3px solid rgba(180, 77, 255, 0.5);
+  border-radius: 50% 50% 44% 44% / 58% 58% 42% 42%;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(53, 224, 255, 0.12),
+    transparent 62%
+  );
+  box-shadow:
+    0 0 36px rgba(180, 77, 255, 0.45),
+    inset 0 0 60px rgba(255, 46, 136, 0.16);
+  pointer-events: none;
+  animation: bf-gate-pulse 3.4s ease-in-out infinite;
+}
+
+.boss-fight .gate-portal::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border: 2px dashed rgba(53, 224, 255, 0.35);
+  border-radius: inherit;
+  animation: bf-gate-spin 18s linear infinite;
+}
+
+.boss-fight .overlay-title > :not(.gate-portal) {
+  position: relative;
+  z-index: 1;
+}
+
+.boss-fight .title-ribbon {
+  margin-bottom: 12px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--bf-gold);
+  text-shadow: 0 0 12px rgba(255, 212, 71, 0.65);
+  animation: bf-blink 1.1s steps(2, end) infinite;
+}
+
+.boss-fight .game-logo {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(30px, 5.4vw, 68px);
+  line-height: 0.9;
+  letter-spacing: 2px;
+  transform: skewY(-2deg);
+  user-select: none;
+}
+
+.boss-fight .logo-night {
+  color: var(--bf-cyan);
+  text-shadow:
+    0 0 20px rgba(53, 224, 255, 0.55),
+    4px 4px 0 #07101a,
+    8px 8px 0 rgba(0, 0, 0, 0.55);
+}
+
+.boss-fight .logo-borne {
+  color: var(--bf-pink);
+  text-shadow:
+    0 0 20px rgba(255, 46, 136, 0.6),
+    4px 4px 0 #1a0410,
+    8px 8px 0 rgba(0, 0, 0, 0.55);
+}
+
+.boss-fight .logo-sub {
+  margin-top: 14px;
+  font-size: clamp(7px, 1.1vw, 12px);
+  letter-spacing: 4px;
+  color: #d9cdf5;
+  text-shadow: 0 2px 0 #000;
+}
+
+.boss-fight .start-button {
+  pointer-events: auto;
+  margin-top: 24px;
+  padding: 14px 24px;
+  border: 3px solid #fff3b0;
+  border-radius: 2px;
+  background: linear-gradient(#ffd447, #ff9d2e);
+  box-shadow:
+    0 0 0 3px #7a3c00,
+    0 0 26px rgba(255, 157, 46, 0.5),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+  color: var(--bf-ink);
+  font-family: var(--bf-font-pixel);
+  font-size: clamp(9px, 1.3vw, 14px);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: bf-button-pulse 1.7s ease-in-out infinite;
+}
+
+.boss-fight .start-button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.boss-fight .start-button:active {
+  transform: translateY(1px);
+}
+
+.boss-fight .title-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 22px;
+  margin-top: 18px;
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--bf-muted);
+}
+
+.boss-fight .title-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  max-width: 650px;
+  margin-top: 20px;
+}
+
+.boss-fight .control-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 7px;
+  color: #b8a8d8;
+}
+
+.boss-fight kbd {
+  display: inline-block;
+  padding: 3px 5px;
+  border-radius: 2px;
+  background: #d9cdf5;
+  box-shadow: 0 2px 0 #6b5a8a;
+  color: var(--bf-ink);
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.boss-fight .overlay-story {
+  justify-content: flex-end;
+  padding: 18px;
+  background: linear-gradient(
+    to top,
+    rgba(3, 1, 8, 0.97),
+    rgba(3, 1, 8, 0.62) 55%,
+    rgba(3, 1, 8, 0.22)
+  );
+}
+
+.boss-fight .story-panel {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  width: min(940px, 100%);
+  padding: 14px;
+  border: 2px solid rgba(180, 77, 255, 0.5);
+  background: rgba(10, 4, 18, 0.86);
+  box-shadow:
+    0 0 32px rgba(180, 77, 255, 0.25),
+    inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.boss-fight .story-portrait {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.boss-fight .story-knight img {
+  width: clamp(160px, 24vw, 300px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 12px rgba(53, 224, 255, 0.35));
+}
+
+.boss-fight .story-portrait figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--bf-gold);
+  text-align: center;
+}
+
+.boss-fight .story-portrait figcaption span {
+  color: var(--bf-muted);
+  font-size: 6px;
+}
+
+.boss-fight .story-boss-sprite {
+  width: 120px;
+  height: 120px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 2760px 600px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px rgba(255, 46, 136, 0.4));
+}
+
+.boss-fight .story-dialogue {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.boss-fight .story-kicker {
+  margin-bottom: 10px;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: var(--bf-purple);
+}
+
+.boss-fight .story-text {
+  min-height: 3.4em;
+  margin: 0;
+  font-family: var(--bf-font-term);
+  font-size: clamp(18px, 2.4vw, 26px);
+  line-height: 1.25;
+  color: var(--bf-text);
+  text-shadow: 0 2px 0 #000;
+}
+
+.boss-fight .story-progress {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.boss-fight .story-progress span {
+  width: 18px;
+  height: 4px;
+  background: #3b1b63;
+}
+
+.boss-fight .story-progress span.is-active {
+  background: var(--bf-gold);
+  box-shadow: 0 0 8px rgba(255, 212, 71, 0.7);
+}
+
+.boss-fight .story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.boss-fight .story-next {
+  margin-top: 0;
+  padding: 10px 16px;
+  font-size: 9px;
+}
+
+.boss-fight .story-skip {
+  pointer-events: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--bf-border);
+  background: transparent;
+  color: var(--bf-muted);
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.boss-fight .story-skip:hover {
+  border-color: var(--bf-pink);
+  color: #fff;
+}
+
+.boss-fight .story-hint {
+  margin-top: 10px;
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  letter-spacing: 2px;
+  color: var(--bf-muted);
+  animation: bf-blink 1.2s steps(2, end) infinite;
+}
+
+.boss-fight .result-kicker {
+  margin-bottom: 12px;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--bf-gold);
+}
+
+.boss-fight .result-title {
+  margin: 0;
+  font-size: clamp(26px, 5vw, 58px);
+  letter-spacing: 2px;
+  line-height: 1.1;
+}
+
+.boss-fight .is-victory .result-title {
+  color: var(--bf-gold);
+  text-shadow:
+    0 0 24px rgba(255, 212, 71, 0.55),
+    4px 4px 0 #3a2400;
+}
+
+.boss-fight .is-defeat .result-title {
+  color: var(--bf-pink);
+  text-shadow:
+    0 0 24px rgba(255, 46, 136, 0.5),
+    4px 4px 0 #2a0410;
+}
+
+.boss-fight .result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.boss-fight .result-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 124px;
+  padding: 10px 14px;
+  border: 1px solid var(--bf-border);
+  background: rgba(18, 10, 30, 0.8);
+}
+
+.boss-fight .result-stat span {
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--bf-muted);
+}
+
+.boss-fight .result-stat strong {
+  font-size: 13px;
+  color: #fff;
+}
+
+.boss-fight .hi-score {
+  margin-top: 16px;
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--bf-gold);
+}
+
+.boss-fight .pause-hint {
+  margin: 16px 0 0;
+  font-family: var(--bf-font-pixel);
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: var(--bf-muted);
+}
+
+.boss-fight .result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.boss-fight .result-actions .start-button {
+  margin-top: 0;
+}
+
+.boss-fight .secondary-button {
+  pointer-events: auto;
+  padding: 12px 18px;
+  border: 2px solid var(--bf-border);
+  border-radius: 2px;
+  background: rgba(18, 10, 30, 0.85);
+  color: #c9b8e8;
+  font-family: var(--bf-font-pixel);
+  font-size: clamp(8px, 1.1vw, 12px);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.boss-fight .secondary-button:hover {
+  border-color: var(--bf-pink);
+  color: #fff;
+}
+
+.boss-fight .result-hint {
+  margin-top: 12px;
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--bf-muted);
+}
+
+.boss-fight .sound-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 60;
+  pointer-events: auto;
+  padding: 6px 8px;
+  border: 1px solid var(--bf-border);
+  border-radius: 2px;
+  background: rgba(10, 4, 18, 0.8);
+  color: #c9b8e8;
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.boss-fight .sound-toggle:hover {
+  border-color: var(--bf-pink);
+  color: #fff;
+}
+
+.boss-fight .controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  padding: 0 12px;
+  font-family: var(--bf-font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: #7f6b9f;
+}
+
+.boss-fight .controls-strip span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.boss-fight .controls-strip kbd {
+  background: #8f7ab8;
+  box-shadow: 0 2px 0 #3b2b55;
+  font-size: 7px;
+}
+
+.boss-fight .touch-controls {
+  display: none;
+}
+
+.boss-fight .touch-move,
+.boss-fight .touch-actions {
+  pointer-events: none;
+}
+
+.boss-fight .touch-move {
+  display: flex;
+  gap: 8px;
+}
+.boss-fight .touch-actions {
+  --touch-unit: 8px;
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: calc(var(--touch-unit) * 24);
+  height: calc(var(--touch-unit) * 20);
+}
+
+.boss-fight .touch-btn {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid rgba(180, 77, 255, 0.6);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(180, 77, 255, 0.3), transparent 62%),
+    rgba(8, 3, 15, 0.66);
+  box-shadow:
+    0 0 0 2px rgba(5, 2, 10, 0.55),
+    inset 0 0 16px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(180, 77, 255, 0.25);
+  color: #f0e9ff;
+  font-family: var(--bf-font-pixel);
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 0 #000;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition:
+    transform 0.06s ease-out,
+    background 0.06s ease-out,
+    border-color 0.06s ease-out;
+}
+
+.boss-fight .touch-btn:active {
+  transform: scale(0.93);
+  border-color: var(--bf-gold);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 212, 71, 0.34), transparent 64%),
+    rgba(20, 9, 34, 0.82);
+}
+
+.boss-fight .touch-dir {
+  width: 60px;
+  height: 60px;
+  font-size: 15px;
+  border-color: rgba(53, 224, 255, 0.5);
+  box-shadow:
+    0 0 0 2px rgba(5, 2, 10, 0.55),
+    inset 0 0 16px rgba(0, 0, 0, 0.55),
+    0 0 14px rgba(53, 224, 255, 0.22);
+}
+
+.boss-fight .touch-left {
+  border-bottom-right-radius: 26%;
+}
+
+.boss-fight .touch-right {
+  border-bottom-left-radius: 26%;
+}
+
+.boss-fight .touch-actions .touch-btn {
+  position: absolute;
+}
+
+.boss-fight .touch-jump {
+  right: calc(var(--touch-unit) * 18);
+  bottom: calc(var(--touch-unit) * 6);
+  width: calc(var(--touch-unit) * 5.4);
+  height: calc(var(--touch-unit) * 5.4);
+  font-size: calc(var(--touch-unit) * 0.85);
+  border-color: rgba(53, 224, 255, 0.5);
+}
+
+.boss-fight .touch-dash {
+  right: calc(var(--touch-unit) * 10.8);
+  bottom: calc(var(--touch-unit) * 8);
+  width: calc(var(--touch-unit) * 6);
+  height: calc(var(--touch-unit) * 6);
+  font-size: calc(var(--touch-unit) * 0.85);
+  border-color: rgba(53, 224, 255, 0.6);
+}
+
+.boss-fight .touch-power {
+  right: 0;
+  bottom: calc(var(--touch-unit) * 10.8);
+  width: calc(var(--touch-unit) * 6.8);
+  height: calc(var(--touch-unit) * 6.8);
+  font-size: calc(var(--touch-unit) * 0.88);
+  border-color: rgba(255, 140, 26, 0.72);
+}
+.boss-fight .touch-slash {
+  right: 0;
+  bottom: 0;
+  width: calc(var(--touch-unit) * 10);
+  height: calc(var(--touch-unit) * 10);
+  border-width: 3px;
+  border-color: rgba(255, 212, 71, 0.92);
+  font-size: calc(var(--touch-unit) * 1.2);
+  background:
+    radial-gradient(
+      circle at 36% 30%,
+      rgba(255, 212, 71, 0.42),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 50% 62%,
+      rgba(255, 46, 136, 0.3),
+      transparent 72%
+    ),
+    rgba(14, 5, 24, 0.8);
+  box-shadow:
+    0 0 0 2px rgba(5, 2, 10, 0.7),
+    0 0 0 5px rgba(255, 212, 71, 0.12),
+    inset 0 0 20px rgba(0, 0, 0, 0.6),
+    0 0 24px rgba(255, 212, 71, 0.42);
+}
+
+.boss-fight .touch-arcSlash {
+  right: calc(var(--touch-unit) * 10.8);
+  bottom: calc(var(--touch-unit) * 0.8);
+  width: calc(var(--touch-unit) * 6.4);
+  height: calc(var(--touch-unit) * 6.4);
+  font-size: calc(var(--touch-unit) * 0.9);
+  border-color: rgba(255, 190, 11, 0.7);
+}
+
+.boss-fight .touch-power.is-ready {
+  border-color: var(--bf-gold);
+  color: var(--bf-gold);
+  box-shadow:
+    0 0 0 2px rgba(5, 2, 10, 0.55),
+    inset 0 0 16px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(255, 212, 71, 0.8);
+  animation: bf-power-pulse 0.8s ease-in-out infinite;
+}
+
+.boss-fight .title-touch-hint {
+  display: none;
+}
+
+.boss-fight .touch-deck-caption {
+  display: none;
+}
+
+@keyframes bf-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes bf-flicker {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  48% {
+    opacity: 0.36;
+  }
+  52% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes bf-button-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px #7a3c00,
+      0 0 22px rgba(255, 157, 46, 0.42),
+      inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #7a3c00,
+      0 0 36px rgba(255, 157, 46, 0.75),
+      inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+  }
+}
+
+@keyframes bf-combo-pop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes bf-power-deny {
+  0%,
+  100% {
+    filter: none;
+  }
+  25% {
+    filter: brightness(2.2) saturate(2);
+  }
+  50% {
+    filter: brightness(0.8);
+  }
+  75% {
+    filter: brightness(1.8);
+  }
+}
+
+@keyframes bf-power-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 8px #000,
+      0 0 6px rgba(255, 212, 71, 0.5);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 8px #000,
+      0 0 16px rgba(255, 212, 71, 0.95);
+  }
+}
+
+@keyframes bf-gate-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -56%) scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -56%) scale(1.03);
+  }
+}
+
+@keyframes bf-gate-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .boss-fight .arcade-shell {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .boss-fight .marquee {
+    font-size: 7px;
+    gap: 8px;
+  }
+
+  .boss-fight .game-frame {
+    width: 98vw;
+  }
+
+  .boss-fight .hud {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .boss-fight .hud-block {
+    width: 38%;
+  }
+
+  .boss-fight .hud-topline {
+    margin-bottom: 3px;
+    font-size: 6px;
+  }
+
+  .boss-fight .hud-hp {
+    display: none;
+  }
+
+  .boss-fight .health-bar {
+    height: 11px;
+    border-width: 1px;
+  }
+
+  .boss-fight .power-meter {
+    margin-top: 4px;
+  }
+
+  .boss-fight .power-topline {
+    font-size: 5px;
+  }
+
+  .boss-fight .power-bar {
+    height: 6px;
+  }
+
+  .boss-fight .power-ready {
+    font-size: 5px;
+  }
+
+  .boss-fight .hud-center {
+    min-width: 74px;
+    gap: 2px;
+  }
+
+  .boss-fight .hud-score {
+    font-size: 5px;
+  }
+
+  .boss-fight .hud-time {
+    font-size: 11px;
+  }
+
+  .boss-fight .hud-pause {
+    padding: 3px 5px;
+    font-size: 5px;
+  }
+
+  .boss-fight .combo-pop {
+    top: 58px;
+    font-size: 10px;
+  }
+
+  .boss-fight .overlay {
+    padding: 10px;
+  }
+
+  .boss-fight .title-ribbon {
+    font-size: 8px;
+    margin-bottom: 8px;
+  }
+
+  .boss-fight .game-logo {
+    font-size: clamp(22px, 8vw, 44px);
+  }
+
+  .boss-fight .logo-sub {
+    margin-top: 8px;
+    font-size: 6px;
+    letter-spacing: 2px;
+  }
+
+  .boss-fight .start-button {
+    margin-top: 14px;
+    padding: 10px 16px;
+    font-size: 8px;
+  }
+
+  .boss-fight .title-meta {
+    gap: 8px 14px;
+    margin-top: 10px;
+    font-size: 6px;
+  }
+
+  .boss-fight .title-controls {
+    display: none;
+  }
+
+  .boss-fight .control-chip {
+    gap: 4px;
+    font-size: 6px;
+  }
+
+  .boss-fight .control-chip kbd {
+    padding: 2px 3px;
+    font-size: 5px;
+  }
+
+  .boss-fight .result-stats {
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .boss-fight .result-stat {
+    min-width: 88px;
+    padding: 7px 8px;
+  }
+
+  .boss-fight .result-stat span {
+    font-size: 6px;
+  }
+
+  .boss-fight .result-stat strong {
+    font-size: 10px;
+  }
+
+  .boss-fight .result-actions {
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .boss-fight .result-actions .start-button,
+  .boss-fight .secondary-button {
+    padding: 9px 12px;
+    font-size: 7px;
+  }
+
+  .boss-fight .result-hint {
+    margin-top: 8px;
+    font-size: 6px;
+  }
+
+  .boss-fight .controls-strip {
+    display: flex;
+    gap: 4px 10px;
+    padding: 0 6px;
+    font-size: 6px;
+  }
+
+  .boss-fight .controls-strip kbd {
+    font-size: 5px;
+  }
+
+  .boss-fight .sound-toggle {
+    right: 6px;
+    bottom: 6px;
+    padding: 4px 5px;
+    font-size: 6px;
+  }
+
+  .boss-fight .overlay-story {
+    padding: 8px;
+  }
+
+  .boss-fight .story-panel {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .boss-fight .story-knight {
+    order: 1;
+  }
+
+  .boss-fight .story-boss {
+    order: 2;
+  }
+
+  .boss-fight .story-dialogue {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .boss-fight .story-knight img {
+    width: 120px;
+  }
+
+  .boss-fight .story-boss-sprite {
+    width: 64px;
+    height: 64px;
+    background-size: 1472px 320px;
+  }
+
+  .boss-fight .story-portrait figcaption {
+    font-size: 6px;
+  }
+
+  .boss-fight .story-portrait figcaption span {
+    display: none;
+  }
+
+  .boss-fight .story-kicker {
+    margin-bottom: 6px;
+    font-size: 6px;
+  }
+
+  .boss-fight .story-text {
+    min-height: 2.6em;
+    font-size: 15px;
+  }
+
+  .boss-fight .story-progress {
+    margin-top: 8px;
+  }
+
+  .boss-fight .story-actions {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .boss-fight .story-next {
+    padding: 8px 12px;
+    font-size: 7px;
+  }
+
+  .boss-fight .story-skip {
+    padding: 6px 8px;
+    font-size: 6px;
+  }
+
+  .boss-fight .story-hint {
+    margin-top: 6px;
+    font-size: 6px;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 761px) {
+  .boss-fight .title-controls {
+    display: none;
+  }
+
+  .boss-fight .title-meta {
+    margin-top: 12px;
+  }
+
+  .boss-fight .start-button {
+    margin-top: 16px;
+  }
+
+  .boss-fight .game-frame {
+    width: min(1000px, 92vw, calc((100svh - 120px) * 16 / 9));
+  }
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+  .boss-fight {
+    width: 100%;
+    height: 100svh;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  .boss-fight .arcade-shell {
+    height: 100svh;
+    min-height: 100svh;
+    justify-content: flex-start;
+    gap: 0;
+    padding: max(6px, env(safe-area-inset-top)) 0 0;
+  }
+
+  .boss-fight .marquee,
+  .boss-fight .controls-strip {
+    display: none;
+  }
+
+  .boss-fight .game-frame {
+    flex: 0 0 auto;
+    width: min(100vw, calc((100svh - 8px) * 16 / 9));
+    max-width: 100vw;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .boss-fight .game-frame::before {
+    display: none;
+  }
+
+  .boss-fight .game-stage canvas {
+    touch-action: none;
+  }
+
+  .boss-fight .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    width: 100%;
+    height: 100%;
+    padding:
+      max(16px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .boss-fight .overlay-title {
+    background:
+      linear-gradient(rgba(5, 2, 10, 0.52), rgba(5, 2, 10, 0.9)),
+      radial-gradient(circle at 50% 40%, rgba(123, 44, 191, 0.32), transparent 64%);
+  }
+
+  .boss-fight .gate-portal {
+    width: min(58vw, 340px);
+  }
+
+  .boss-fight .title-controls {
+    display: none;
+  }
+
+  .boss-fight .control-chip {
+    font-size: 6px;
+  }
+
+  .boss-fight .control-chip kbd {
+    padding: 2px 4px;
+    font-size: 5px;
+  }
+
+  .boss-fight .title-touch-hint {
+    display: block;
+    margin-top: 12px;
+    font-size: 6px;
+    letter-spacing: 2px;
+    color: var(--bf-cyan);
+    text-shadow: 0 0 10px rgba(53, 224, 255, 0.6);
+    animation: bf-blink 1.4s steps(2, end) infinite;
+  }
+
+  .boss-fight .touch-controls {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 55;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(8px, 3vw, 18px);
+    padding:
+      0 max(14px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+    pointer-events: none;
+  }
+
+  .boss-fight .sound-toggle {
+    position: fixed;
+    z-index: 95;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: auto;
+    padding: 5px 7px;
+    font-size: 6px;
+    opacity: 0.78;
+  }
+  .boss-fight .game-frame:has(.touch-controls) .sound-toggle {
+    display: none;
+  }
+
+  .boss-fight .hud {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+
+  .boss-fight .hud-block {
+    width: 36%;
+  }
+
+  .boss-fight .hud-topline {
+    gap: 4px;
+    margin-bottom: 3px;
+    font-size: 6px;
+  }
+
+  .boss-fight .hud-hp {
+    display: none;
+  }
+
+  .boss-fight .health-bar {
+    height: 11px;
+    border-width: 1px;
+  }
+
+  .boss-fight .power-topline {
+    font-size: 5px;
+  }
+
+  .boss-fight .power-bar {
+    height: 5px;
+  }
+
+  .boss-fight .power-ready {
+    font-size: 5px;
+  }
+
+  .boss-fight .hud-center {
+    min-width: 68px;
+    gap: 2px;
+  }
+
+  .boss-fight .hud-score {
+    font-size: 5px;
+  }
+
+  .boss-fight .hud-time {
+    font-size: 10px;
+  }
+
+  .boss-fight .hud-pause {
+    min-width: 36px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 2px solid rgba(255, 46, 136, 0.6);
+    border-radius: 4px;
+    background: rgba(10, 4, 18, 0.8);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 1px;
+    box-shadow:
+      0 0 0 1px rgba(5, 2, 10, 0.7),
+      0 0 12px rgba(255, 46, 136, 0.24);
+  }
+
+  .boss-fight .hud-pause:active {
+    border-color: var(--bf-gold);
+    color: #fff;
+    transform: scale(0.96);
+  }
+
+  .boss-fight .combo-pop {
+    top: 52px;
+    font-size: 9px;
+  }
+}
+@media (orientation: portrait) {
+  .boss-fight .touch-controls {
+    top: calc(max(6px, env(safe-area-inset-top)) + 56.25vw);
+    align-items: flex-end;
+    padding:
+      0 max(16px, env(safe-area-inset-right))
+      max(20px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+    border-top: 2px solid rgba(180, 77, 255, 0.32);
+    background:
+      radial-gradient(
+        ellipse 90% 60% at 50% 0%,
+        rgba(180, 77, 255, 0.13),
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 80% 50% at 50% 115%,
+        rgba(53, 224, 255, 0.09),
+        transparent 60%
+      ),
+      linear-gradient(180deg, #07030d 0%, #0b0516 34%, #05010a 100%);
+    box-shadow:
+      0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 -18px 45px rgba(0, 0, 0, 0.65),
+      inset 0 26px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .boss-fight .touch-controls::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: 6%;
+    left: 6%;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(180, 77, 255, 0.85),
+      rgba(255, 46, 136, 0.65),
+      rgba(53, 224, 255, 0.7),
+      transparent
+    );
+    box-shadow: 0 0 14px rgba(180, 77, 255, 0.55);
+  }
+
+  .boss-fight .touch-deck-caption {
+    position: absolute;
+    top: 34%;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .boss-fight .touch-deck-title {
+    font-family: var(--bf-font-pixel);
+    font-size: clamp(12px, 4vw, 18px);
+    letter-spacing: clamp(4px, 1.4vw, 8px);
+    color: rgba(233, 226, 255, 0.15);
+    text-shadow: 0 0 22px rgba(180, 77, 255, 0.35);
+    user-select: none;
+  }
+
+  .boss-fight .touch-deck-hint {
+    font-family: var(--bf-font-pixel);
+    font-size: clamp(5px, 1.7vw, 7px);
+    line-height: 1.7;
+    letter-spacing: 1.5px;
+    color: rgba(159, 138, 192, 0.7);
+    text-shadow: 0 1px 0 #000;
+  }
+
+  .boss-fight .touch-deck-rotate {
+    font-family: var(--bf-font-pixel);
+    font-size: clamp(4px, 1.5vw, 6px);
+    letter-spacing: 1.5px;
+    color: rgba(53, 224, 255, 0.48);
+    text-shadow: 0 0 10px rgba(53, 224, 255, 0.35);
+  }
+
+  .boss-fight .touch-move {
+    gap: 10px;
+  }
+
+  .boss-fight .touch-dir {
+    width: clamp(52px, 17vw, 70px);
+    height: clamp(52px, 17vw, 70px);
+    font-size: clamp(14px, 4.4vw, 18px);
+  }
+
+  .boss-fight .touch-actions {
+    --touch-unit: clamp(6.2px, 2.1vw, 9px);
+  }
+}
+
+@media (max-width: 380px) {
+  .boss-fight .touch-actions {
+    --touch-unit: 6.2px;
+  }
+
+  .boss-fight .touch-dir {
+    width: 50px;
+    height: 50px;
+    font-size: 14px;
+  }
+
+  .boss-fight .touch-controls {
+    gap: 10px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .boss-fight .touch-controls {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .boss-fight .touch-btn {
+    background:
+      radial-gradient(circle at 35% 30%, rgba(180, 77, 255, 0.26), transparent 62%),
+      rgba(8, 3, 15, 0.48);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .boss-fight .title-touch-hint {
+    display: none;
+  }
+}
+
+.boss-fight.is-embedded {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.boss-fight.is-embedded .arcade-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.boss-fight.is-embedded .marquee,
+.boss-fight.is-embedded .controls-strip {
+  display: none;
+}
+
+.boss-fight.is-embedded .game-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.boss-fight.is-embedded .game-frame::before {
+  display: none;
+}
+
+.boss-fight.is-embedded .overlay,
+.boss-fight.is-embedded button,
+.boss-fight.is-embedded .touch-controls {
+  pointer-events: auto;
+}

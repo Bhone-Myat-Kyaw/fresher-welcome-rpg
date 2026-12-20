@@ -1,0 +1,40 @@
+# Keep the build context small and never ship host artifacts or secrets.
+
+# Version control / editors
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
+
+# Dependencies and build output are installed/built inside the image.
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+**/coverage
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Prisma client is regenerated during the image build.
+apps/api/src/generated
+
+# Environment files (templates are not needed at build time either).
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Logs
+*.log
+
+# Documentation and local tooling.
+docs
+scripts
+.agents
+.claude
+.cursor
+.opencode
+skills-lock.json

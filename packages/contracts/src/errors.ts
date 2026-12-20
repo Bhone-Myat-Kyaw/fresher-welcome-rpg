@@ -1,0 +1,119 @@
+import { z } from "zod";
+
+export const ERROR_CODES = {
+
+  UNAUTHENTICATED: "UNAUTHENTICATED",
+  INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+  FORBIDDEN: "FORBIDDEN",
+  VALIDATION_FAILED: "VALIDATION_FAILED",
+  ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND",
+  RATE_LIMITED: "RATE_LIMITED",
+  PAYLOAD_TOO_LARGE: "PAYLOAD_TOO_LARGE",
+  SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
+  INTERNAL_SERVER_ERROR: "INTERNAL_SERVER_ERROR",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+  NETWORK_ERROR: "NETWORK_ERROR",
+
+
+  EVENT_NOT_FOUND: "EVENT_NOT_FOUND",
+  EVENT_NOT_ACTIVE: "EVENT_NOT_ACTIVE",
+  EVENT_INVALID_TRANSITION: "EVENT_INVALID_TRANSITION",
+  EVENT_HAS_ACTIVE_SESSIONS: "EVENT_HAS_ACTIVE_SESSIONS",
+  EVENT_ALREADY_IN_STATUS: "EVENT_ALREADY_IN_STATUS",
+  EVENT_NOT_ENDED: "EVENT_NOT_ENDED",
+  INVALID_DATE_RANGE: "INVALID_DATE_RANGE",
+
+
+  PARTICIPANT_NOT_FOUND: "PARTICIPANT_NOT_FOUND",
+  DISPLAY_NAME_TAKEN: "DISPLAY_NAME_TAKEN",
+  ADMISSION_ID_ALREADY_REGISTERED: "ADMISSION_ID_ALREADY_REGISTERED",
+  INVALID_RECOVERY_TOKEN: "INVALID_RECOVERY_TOKEN",
+  SESSION_NOT_FOUND: "SESSION_NOT_FOUND",
+  SESSION_EXPIRED: "SESSION_EXPIRED",
+
+
+  ITEM_SPAWN_NOT_FOUND: "ITEM_SPAWN_NOT_FOUND",
+  ITEM_SPAWN_INACTIVE: "ITEM_SPAWN_INACTIVE",
+  NOT_A_NORMAL_ITEM: "NOT_A_NORMAL_ITEM",
+  ITEM_ALREADY_COLLECTED: "ITEM_ALREADY_COLLECTED",
+
+
+  ARTIFACT_SPAWN_NOT_FOUND: "ARTIFACT_SPAWN_NOT_FOUND",
+  ARTIFACT_SPAWN_INACTIVE: "ARTIFACT_SPAWN_INACTIVE",
+  NOT_AN_ARTIFACT: "NOT_AN_ARTIFACT",
+  ARTIFACT_ALREADY_CLAIMED: "ARTIFACT_ALREADY_CLAIMED",
+
+
+  ITEM_DEFINITION_NOT_FOUND: "ITEM_DEFINITION_NOT_FOUND",
+  ITEM_DEFINITION_IN_USE: "ITEM_DEFINITION_IN_USE",
+
+
+  ITEM_SPAWN_DUPLICATE_POSITION: "ITEM_SPAWN_DUPLICATE_POSITION",
+  ITEM_SPAWN_HAS_HISTORY: "ITEM_SPAWN_HAS_HISTORY",
+
+
+  BOSS_NOT_FOUND: "BOSS_NOT_FOUND",
+  BOSS_REQUIREMENTS_NOT_MET: "BOSS_REQUIREMENTS_NOT_MET",
+  BOSS_HAS_ENCOUNTERS: "BOSS_HAS_ENCOUNTERS",
+  ENCOUNTER_NOT_FOUND: "ENCOUNTER_NOT_FOUND",
+  ENCOUNTER_FORBIDDEN: "ENCOUNTER_FORBIDDEN",
+  ENCOUNTER_NOT_IN_PROGRESS: "ENCOUNTER_NOT_IN_PROGRESS",
+
+
+  EVENT_PRIZE_NOT_FOUND: "EVENT_PRIZE_NOT_FOUND",
+  EVENT_PRIZE_RANK_CONFLICT: "EVENT_PRIZE_RANK_CONFLICT",
+  EVENT_PRIZE_HAS_AWARDS: "EVENT_PRIZE_HAS_AWARDS",
+
+
+  PRIZE_AWARD_NOT_FOUND: "PRIZE_AWARD_NOT_FOUND",
+  PRIZE_AWARD_INVALID_TRANSITION: "PRIZE_AWARD_INVALID_TRANSITION",
+} as const;
+
+export type KnownErrorCode =
+  (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
+
+
+export type ErrorCode = KnownErrorCode | (string & {});
+
+export type ValidationIssue = {
+  path: string;
+  message: string;
+};
+
+export type ApiErrorBody = {
+  code: ErrorCode;
+  message: string;
+  details?: unknown;
+};
+
+export type ApiSuccess<T> = { ok: true; data: T };
+
+export type ApiFailure = { ok: false; error: ApiErrorBody };
+
+export type ApiEnvelope<T> = ApiSuccess<T> | ApiFailure;
+
+export const validationIssueSchema = z.object({
+  path: z.string(),
+  message: z.string(),
+});
+
+export const apiErrorBodySchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  details: z.unknown().optional(),
+});
+
+export const apiSuccessSchema = <TData extends z.ZodType>(dataSchema: TData) =>
+  z.object({
+    ok: z.literal(true),
+    data: dataSchema,
+  });
+
+export const apiFailureSchema = z.object({
+  ok: z.literal(false),
+  error: apiErrorBodySchema,
+});
+
+export const apiEnvelopeSchema = <TData extends z.ZodType>(
+  dataSchema: TData,
+) => z.union([apiSuccessSchema(dataSchema), apiFailureSchema]);
